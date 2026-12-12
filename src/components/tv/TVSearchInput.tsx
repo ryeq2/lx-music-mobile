@@ -32,7 +32,7 @@ export default forwardRef<SearchInputType, SearchInputProps>(({ onChangeText, on
   const open = (useSystem: boolean) => {
     setSystem(useSystem); setVisible(true); modal.current?.setVisible(true)
     void getSearchHistory().then(list => setHistory([...list])).catch(() => {})
-    if (useSystem) setTimeout(() => input.current?.focus(), 150)
+    if (useSystem) setTimeout(() => input.current?.focus(), 350)
   }
   const activate = () => {
     const now = Date.now()
@@ -54,13 +54,15 @@ export default forwardRef<SearchInputType, SearchInputProps>(({ onChangeText, on
     setRemote([])
     if (!visible || !text.trim()) { setStatus(''); return }
     setStatus('正在获取联想…')
+    const deadline = setTimeout(() => { if (generation.current === id) setStatus('在线联想较慢，可继续输入或直接搜索') }, 7000)
     const timer = setTimeout(() => {
       void musicSdk[searchState.temp_source].tipSearch.search(text.trim()).then((list: string[]) => {
         if (generation.current !== id) return
+        clearTimeout(deadline)
         setRemote([...new Set(list.filter(x => typeof x === 'string' && x.trim()))].slice(0, 40)); setStatus('')
-      }).catch(() => { if (generation.current === id) setStatus('在线联想暂不可用，仍可选首字母匹配或直接搜索') })
+      }).catch(() => { clearTimeout(deadline); if (generation.current === id) setStatus('在线联想暂不可用，仍可选首字母匹配或直接搜索') })
     }, 300)
-    return () => { clearTimeout(timer); generation.current++ }
+    return () => { clearTimeout(timer); clearTimeout(deadline); generation.current++ }
   }, [text, visible, queryMore])
   useEffect(() => {
     if (!visible) return
@@ -72,16 +74,16 @@ export default forwardRef<SearchInputType, SearchInputProps>(({ onChangeText, on
   }, [visible, system])
   const suggestions = [...new Set([...getLocalSuggestions(text, history, remote), ...remote])].slice(0, 40)
   const buttonStyle = { backgroundColor: theme['c-button-background'], borderRadius: 5, justifyContent: 'center' as const, alignItems: 'center' as const, minHeight: keyHeight }
-  const entry = <Button accessibilityLabel="搜索框：单击内置键盘，双击系统键盘" style={{ flex: 1, minHeight: 34, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: '#58a6b8', borderRadius: 5 }} onPress={activate}>
+  const makeEntry = () => <Button accessibilityLabel="搜索框：单击内置键盘，双击系统键盘" style={{ flex: 1, minHeight: 34, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: '#58a6b8', borderRadius: 5 }} onPress={activate}>
     <Text size={14} numberOfLines={1}>{text || '歌名 / 歌手首字母 · 单击输入，双击系统键盘'}</Text>
   </Button>
   return <>
-    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>{entry}<Button style={{ padding: 8 }} onPress={() => submit(text)}><Text>搜索</Text></Button></View>
+    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>{makeEntry()}<Button style={{ padding: 8 }} onPress={() => submit(text)}><Text>搜索</Text></Button></View>
     <Modal ref={modal} bgHide={false} onRequestClose={() => { if (system) { Keyboard.dismiss(); setSystem(false) } else close() }} onHide={() => { setVisible(false); setSystem(false); Keyboard.dismiss() }}>
       <View style={{ flex: 1, backgroundColor: theme['c-content-background'], padding: 16 }}>
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', marginBottom: 10 }}>
           <Text size={18}>电视搜索</Text>
-          {system ? <Input ref={input} value={text} onChangeText={change} autoFocus returnKeyType="search" onSubmitEditing={() => submit(text)} placeholder="输入歌名或歌手" /> : entry}
+          {system ? <Input ref={input} value={text} onChangeText={change} autoFocus returnKeyType="search" onSubmitEditing={() => submit(text)} placeholder="输入歌名或歌手" /> : makeEntry()}
           <Button style={{ ...buttonStyle, paddingHorizontal: 12 }} onPress={() => { if (system) { Keyboard.dismiss(); setSystem(false) } else open(true) }}><Text size={13}>{system ? '内置键盘' : '系统键盘'}</Text></Button>
           <Button style={{ ...buttonStyle, paddingHorizontal: 12 }} onPress={close}><Text size={13}>完成 / 返回</Text></Button>
         </View>
