@@ -1,3 +1,4 @@
+import { isTV } from '@/utils/tv'
 import { useRef, useImperativeHandle, forwardRef, useState } from 'react'
 import Text from '@/components/common/Text'
 import { View, TouchableOpacity } from 'react-native'
@@ -106,6 +107,9 @@ export default forwardRef<UserApiEditModalType, {}>((props, ref) => {
             <View style={styles.content}>
               {/* <UrlInput ref={inputRef} /> */}
               <Text size={16} style={styles.title}>{t('user_api_title')}</Text>
+              {isTV ? <View style={{ flexDirection: 'row', marginBottom: 10 }}>
+                <ImportBtn btnStyle={{ padding: 10, flex: 1, backgroundColor: theme['c-button-background'], alignItems: 'center' }} />
+              </View> : null}
               <List />
               <View style={styles.tips}>
                 <Text style={styles.tipsText} size={12}>
@@ -123,7 +127,7 @@ export default forwardRef<UserApiEditModalType, {}>((props, ref) => {
               <Button style={{ ...styles.btn, backgroundColor: theme['c-button-background'] }} onPress={handleCancel}>
                 <Text size={14} color={theme['c-button-font']}>{t('close')}</Text>
               </Button>
-              <ImportBtn btnStyle={{ ...styles.btn, backgroundColor: theme['c-button-background'] }} />
+              {!isTV ? <ImportBtn btnStyle={{ ...styles.btn, backgroundColor: theme['c-button-background'] }} /> : null}
             </View>
           </Dialog>
         ) : null

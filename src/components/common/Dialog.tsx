@@ -1,3 +1,4 @@
+import { isTV } from '@/utils/tv'
 import { useImperativeHandle, forwardRef, useMemo, useRef } from 'react'
 import { View, TouchableHighlight } from 'react-native'
 
@@ -37,7 +38,7 @@ const styles = createStyle({
     flexDirection: 'row',
     borderTopLeftRadius: 4,
     borderTopRightRadius: 4,
-    height: HEADER_HEIGHT,
+    height: isTV ? 40 : HEADER_HEIGHT,
   },
   title: {
     paddingLeft: 5,
@@ -50,7 +51,7 @@ const styles = createStyle({
     borderTopRightRadius: 4,
     flexGrow: 0,
     flexShrink: 0,
-    height: HEADER_HEIGHT,
+    height: isTV ? 40 : HEADER_HEIGHT,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -91,7 +92,7 @@ export default forwardRef<DialogType, DialogProps>(({
 
   const closeBtnComponent = useMemo(() => {
     return closeBtn
-      ? <TouchableHighlight style={{ ...styles.closeBtn, width: scaleSizeH(HEADER_HEIGHT) }} underlayColor={theme['c-primary-dark-200-alpha-600']} onPress={() => modalRef.current?.setVisible(false)}>
+      ? <TouchableHighlight style={{ ...styles.closeBtn, width: isTV ? 48 : scaleSizeH(HEADER_HEIGHT) }} underlayColor={theme['c-primary-dark-200-alpha-600']} onPress={() => modalRef.current?.setVisible(false)}>
           <Icon name="close" color={theme['c-primary-dark-500-alpha-500']} size={10} />
         </TouchableHighlight>
       : null

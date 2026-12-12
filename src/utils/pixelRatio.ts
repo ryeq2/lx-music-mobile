@@ -32,7 +32,7 @@ let screenPxH = PixelRatio.getPixelSizeForLayoutSize(screenH)
 
 const scaleW = screenPxW / designWidth
 const scaleH = screenPxH / designHeight
-const scale = Math.min(scaleW, scaleH, 3.1)
+const scale = Math.min(scaleW, scaleH, 3.1) * (isTV ? 0.92 : 1)
 // console.log(scale)
 
 /**
@@ -46,7 +46,7 @@ export function getTextSize(size: number) {
   let scaleWidth = screenW / designWidth
   let scaleHeight = screenH / designHeight
   // console.log(scaleWidth, scaleHeight)
-  let scale = Math.min(scaleWidth, scaleHeight, 1.3) * (isTV ? 1.15 : 1)
+  let scale = Math.min(scaleWidth, scaleHeight, 1.3) * (isTV ? 0.97 : 1)
   size = Math.floor(size * scale / fontScale)
   // console.log(size)
   return size

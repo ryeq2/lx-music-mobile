@@ -6,7 +6,8 @@ android {
             debuggable false
             minifyEnabled false
             applicationIdSuffix '.tv'
-            versionNameSuffix '-tv.1'
+            versionNameSuffix '-tv.2'
+            versionCode 82
             matchingFallbacks = ['release']
             // Personal test build only; not an official LX Music signature.
             signingConfig signingConfigs.debug

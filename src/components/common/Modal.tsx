@@ -1,6 +1,7 @@
 // import { createStyle } from '@/utils/tools'
-import { useImperativeHandle, forwardRef, useState, useMemo } from 'react'
-import { Modal, TouchableWithoutFeedback, View, type ModalProps as _ModalProps } from 'react-native'
+import { isTV } from '@/utils/tv'
+import { useImperativeHandle, forwardRef, useState, useMemo, useRef, useEffect, useCallback } from 'react'
+import { Modal, TouchableWithoutFeedback, View, NativeModules, findNodeHandle, type ModalProps as _ModalProps } from 'react-native'
 import { useStatusbarHeight } from '@/store/common/hook'
 // import { useWindowSize } from '@/utils/hooks'
 
@@ -54,6 +55,22 @@ export default forwardRef<ModalType, ModalProps>(({
   ...props
 }: ModalProps, ref) => {
   const [visible, setVisible] = useState(false)
+  const contentRef = useRef<View>(null)
+  const modalTag = useRef<number | null>(null)
+  const attachFocus = useCallback(() => {
+    if (!isTV) return
+    const tag = findNodeHandle(contentRef.current)
+    if (tag != null) { modalTag.current = tag; NativeModules.LXTV?.attachModal(tag) }
+  }, [])
+  useEffect(() => {
+    if (!isTV || !visible) return
+    const timer = setTimeout(attachFocus, 180)
+    return () => {
+      clearTimeout(timer)
+      if (modalTag.current != null) NativeModules.LXTV?.detachModal(modalTag.current)
+      modalTag.current = null
+    }
+  }, [visible, attachFocus])
   // const { window: windowSize } = useWindowSize()
   const statusBarHeight = useStatusbarHeight()
   const handleRequestClose = () => {
@@ -87,15 +104,19 @@ export default forwardRef<ModalType, ModalProps>(({
       statusBarTranslucent={true}
       visible={visible}
       onRequestClose={handleRequestClose}
+      onShow={attachFocus}
       {...props}
     >
       {/* <StatusBar /> */}
       {/* <View style={{ flex: 1, paddingTop: statusBarPadding ? StatusBar.currentHeight : 0 }}> */}
-      <TouchableWithoutFeedback style={{ flex: 1, paddingTop: statusBarPadding ? statusBarHeight : 0 }} onPress={handleBgClose}>
-        <View style={{ flex: 1, backgroundColor: bgColor }}>
-          {memoChildren}
-        </View>
-      </TouchableWithoutFeedback>
+      {isTV
+        ? <View ref={contentRef} collapsable={false} style={{ flex: 1, backgroundColor: bgColor }}>
+            {memoChildren}
+          </View>
+        : <TouchableWithoutFeedback style={{ flex: 1, paddingTop: statusBarPadding ? statusBarHeight : 0 }} onPress={handleBgClose}>
+            <View style={{ flex: 1, backgroundColor: bgColor }}>{memoChildren}</View>
+          </TouchableWithoutFeedback>}
+
       {/* </View> */}
     </Modal>
   )

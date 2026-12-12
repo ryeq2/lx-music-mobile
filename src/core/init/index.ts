@@ -1,3 +1,4 @@
+import { isTV } from '@/utils/tv'
 import { initSetting, showPactModal } from '@/core/common'
 import registerPlaybackService from '@/plugins/player/service'
 import initTheme from './theme'
@@ -17,6 +18,13 @@ import { cheatTip } from '@/utils/tools'
 
 let isFirstPush = true
 const handlePushedHomeScreen = async() => {
+  if (isTV) {
+    if (isFirstPush) {
+      isFirstPush = false
+      void initDeeplink()
+    }
+    return
+  }
   await cheatTip()
   if (settingState.setting['common.isAgreePact']) {
     if (isFirstPush) {
@@ -65,6 +73,8 @@ export default async() => {
 
   // syncSetting()
 
+  const { initLanManager } = await import('@/core/tvLan')
+  initLanManager()
   isInited ||= true
 
   return handlePushedHomeScreen

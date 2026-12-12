@@ -18,7 +18,7 @@ const styles = createStyle({
     flexGrow: 0,
     borderRightWidth: BorderWidths.normal,
     paddingBottom: 10,
-    width: isTV ? 160 : 68,
+    width: isTV ? 132 : 68,
   },
   header: { paddingTop: 15, paddingBottom: 15, alignItems: 'center' },
   menus: { flex: 1 },
@@ -29,7 +29,7 @@ const styles = createStyle({
     paddingHorizontal: isTV ? 12 : 0,
     justifyContent: isTV ? 'flex-start' : 'center',
     alignItems: 'center',
-    minHeight: isTV ? 56 : undefined,
+    minHeight: isTV ? 48 : undefined,
   },
   iconContent: { alignItems: 'center' },
   text: { paddingLeft: 12 },
@@ -62,7 +62,7 @@ const MenuItem = ({ id, icon, onPress }: {
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityState={{ selected: active }}
-        hasTVPreferredFocus={isTV && active}
+        hasTVPreferredFocus={false}
         onPress={() => { onPress(id) }}
       >{content}</TouchableOpacity>
 }

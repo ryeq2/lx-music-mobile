@@ -1,3 +1,7 @@
+import { isTV } from '@/utils/tv'
+import { View } from 'react-native'
+import Button from '@/components/common/Button'
+import LanTransfer from '@/components/tv/LanTransfer'
 import { useMemo, useRef } from 'react'
 
 import DorpDownMenu, { type DorpDownMenuProps as _DorpDownMenuProps } from '@/components/common/DorpDownMenu'
@@ -47,6 +51,15 @@ export default ({ btnStyle }: BtnProps) => {
   }
 
 
+  if (isTV) return (
+    <View style={{ flexDirection: 'row', gap: 8, flex: 3 }}>
+      <Button style={btnStyle} onPress={() => handleAction({ action: 'local', label: t('user_api_btn_import_local') })}><Text size={13}>本地导入</Text></Button>
+      <Button style={btnStyle} onPress={() => handleAction({ action: 'online', label: t('user_api_btn_import_online') })}><Text size={13}>链接导入</Text></Button>
+      <LanTransfer />
+      <ScriptImportExport ref={scriptImportExportRef} />
+      <ScriptImportOnline ref={scriptImportOnlineRef} />
+    </View>
+  )
   return (
     <DorpDownMenu
       btnStyle={btnStyle}

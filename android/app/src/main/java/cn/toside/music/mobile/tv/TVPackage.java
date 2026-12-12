@@ -27,6 +27,41 @@ public final class TVPackage implements ReactPackage {
     private static final class TVModule extends ReactContextBaseJavaModule implements LifecycleEventListener {
         private final ReactApplicationContext context;
         private View decor;
+        private final Map<Integer, View> modalRoots = new HashMap<>();
+        private void focusFirst(View root) {
+            if (root instanceof android.widget.EditText) return;
+            if (root.getVisibility() != View.VISIBLE || !root.isEnabled()) return;
+            if (root.isFocusable() && root.isClickable()) { root.requestFocus(); return; }
+            if (root instanceof android.view.ViewGroup) {
+                android.view.ViewGroup group = (android.view.ViewGroup) root;
+                for (int i = 0; i < group.getChildCount(); i++) {
+                    View child = group.getChildAt(i);
+                    focusFirst(child);
+                    if (child.hasFocus()) return;
+                }
+            }
+        }
+        @ReactMethod public void attachModal(int tag) {
+            com.facebook.react.uimanager.UIManagerModule ui = context.getNativeModule(com.facebook.react.uimanager.UIManagerModule.class);
+            if (ui == null) return;
+            ui.addUIBlock(manager -> {
+                try {
+                    View content = manager.resolveView(tag);
+                    View root = content.getRootView();
+                    View old = modalRoots.put(tag, root);
+                    if (old != root) root.getViewTreeObserver().addOnGlobalFocusChangeListener(observer);
+                    // Background TouchableWithoutFeedback is removed on TV; select first actual button.
+                    content.post(() -> { focusFirst(content); emitFocus(root.findFocus()); });
+                } catch (Exception ignored) { }
+            });
+        }
+        @ReactMethod public void detachModal(int tag) {
+            UiThreadUtil.runOnUiThread(() -> {
+                View root = modalRoots.remove(tag);
+                if (root != null && root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnGlobalFocusChangeListener(observer);
+            });
+        }
+
         private final ViewTreeObserver.OnGlobalFocusChangeListener observer = (oldView, newView) -> emitFocus(newView);
         TVModule(ReactApplicationContext context) {
             super(context);
@@ -72,12 +107,16 @@ public final class TVPackage implements ReactPackage {
         }
         @Override public void invalidate() {
             context.removeLifecycleEventListener(this);
+            UiThreadUtil.runOnUiThread(() -> {
+                for (View root : modalRoots.values()) if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnGlobalFocusChangeListener(observer);
+                modalRoots.clear();
+            });
             UiThreadUtil.runOnUiThread(this::detach);
             super.invalidate();
         }
     }
     @Override public List<NativeModule> createNativeModules(ReactApplicationContext context) {
-        return Collections.<NativeModule>singletonList(new TVModule(context));
+        return java.util.Arrays.<NativeModule>asList(new TVModule(context), new TVLanModule(context));
     }
     @Override public List<ViewManager> createViewManagers(ReactApplicationContext context) {
         return Collections.emptyList();

@@ -20,7 +20,7 @@ module.exports = ({ types: t }) => ({
       const relative = path.relative(path.dirname(filename), wrapperFile)
         .split(path.sep).join('/')
         .replace(/\.tsx$/, '')
-      const replacement = t.importDeclaration(moved, t.stringLiteral(relative))
+      const replacement = t.importDeclaration(moved, t.stringLiteral(relative.startsWith('.') ? relative : './' + relative))
       if (remaining.length) {
         node.specifiers = remaining
         importPath.insertAfter(replacement)
