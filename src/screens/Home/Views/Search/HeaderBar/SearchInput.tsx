@@ -1,3 +1,4 @@
+import TVSearchInput from '@/components/tv/TVSearchInput'
 import { isTV } from '@/utils/tv'
 import { View } from 'react-native'
 import Button from '@/components/common/Button'
@@ -20,7 +21,7 @@ export interface SearchInputType {
   blur: () => void
 }
 
-export default forwardRef<SearchInputType, SearchInputProps>(({ onChangeText, onSubmit, onBlur, onTouchStart }, ref) => {
+const MobileSearchInput = forwardRef<SearchInputType, SearchInputProps>(({ onChangeText, onSubmit, onBlur, onTouchStart }, ref) => {
   // const theme = useTheme()
   const [text, setText] = useState('')
   const [editing, setEditing] = useState(false)
@@ -81,3 +82,5 @@ export default forwardRef<SearchInputType, SearchInputProps>(({ onChangeText, on
     />
   )
 })
+
+export default forwardRef<SearchInputType, SearchInputProps>((props, ref) => isTV ? <TVSearchInput {...props} ref={ref} /> : <MobileSearchInput {...props} ref={ref} />)

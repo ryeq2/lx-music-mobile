@@ -1,3 +1,4 @@
+import { isTV } from '@/utils/tv'
 import { useRef, useEffect } from 'react'
 import { type LayoutChangeEvent, View } from 'react-native'
 
@@ -71,6 +72,7 @@ export default () => {
     listRef.current?.loadList(searchState.searchText, source, searchInfo.current.searchType)
   }
   const handleTipSearch: HeaderBarProps['onTipSearch'] = (text) => {
+    if (isTV) return
     setTimeout(() => {
       searchTipListRef.current?.search(text, layoutHeightRef.current)
     }, 500)
@@ -91,6 +93,7 @@ export default () => {
     listRef.current?.loadList(text, searchInfo.current.source, searchInfo.current.searchType)
   }
   const handleShowTipList: HeaderBarProps['onShowTipList'] = () => {
+    if (isTV) return
     if (timeoutRef.current) clearTimeout(timeoutRef.current)
     timeoutRef.current = setTimeout(() => {
       searchTipListRef.current?.show(layoutHeightRef.current)
@@ -108,7 +111,7 @@ export default () => {
         onShowTipList={handleShowTipList}
       />
       <View style={styles.content} onLayout={handleLayout}>
-        <TipList ref={searchTipListRef} onSearch={handleSearch} />
+        {!isTV ? <TipList ref={searchTipListRef} onSearch={handleSearch} /> : null}
         <List ref={listRef} onSearch={handleSearch} />
       </View>
     </View>
