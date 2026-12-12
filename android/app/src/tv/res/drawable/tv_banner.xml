@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#101C32" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#17384D" android:pathData="M0,140L320,20v160h-320z" />
+    <!-- Original geometric music mark and stroked LX MUSIC TV lettering. -->
+    <path android:fillColor="#58E5FF" android:pathData="M41,42h42v45c0,15 -27,15 -27,0c0,-10 10,-14 18,-10v-23h-24v43c0,15 -27,15 -27,0c0,-10 10,-14 18,-10z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"
+        android:pathData="M113,45v43h25 M151,45l29,43 M180,45l-29,43 M204,45h44 M226,45v43 M265,45l13,43l14,-43" />
+    <path android:strokeColor="#58E5FF" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"
+        android:pathData="M72,128v-22l10,12l10,-12v22 M109,106v16q0,6 9,6q9,0 9,-6v-16 M161,106h-18v11h18v11h-18 M177,106h14 M184,106v22 M177,128h14 M226,106h-18v22h18" />
+</vector>

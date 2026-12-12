@@ -1,0 +1,16 @@
+// Applied after the upstream app configuration. Existing release tasks stay intact.
+android {
+    buildTypes {
+        tv {
+            initWith debug
+            debuggable false
+            minifyEnabled false
+            applicationIdSuffix '.tv'
+            versionNameSuffix '-tv.1'
+            matchingFallbacks = ['release']
+            // Personal test build only; not an official LX Music signature.
+            signingConfig signingConfigs.debug
+        }
+    }
+}
+

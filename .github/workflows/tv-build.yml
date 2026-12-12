@@ -1,0 +1,45 @@
+name: Build LX Music TV (unofficial)
+on:
+  push:
+    branches: [tv]
+jobs:
+  android-tv:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: tv
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK components
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;35.0.0" \
+            "ndk;26.1.10909125" "platform-tools"
+      - name: Install JavaScript dependencies
+        run: npm ci
+      - name: Build TV APKs
+        run: bash tv/build.sh
+      - name: Upload TV APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: lx-music-tv-apk
+          path: |
+            android/app/build/outputs/apk/**/*.apk
+            android/app/build/outputs/apk/**/SHA256SUMS.txt
+          if-no-files-found: error

@@ -1,0 +1,17 @@
+{
+  "parsed": 600,
+  "transformed": 597,
+  "filesUsingTVControls": 55,
+  "failures": [],
+  "coreTypecheck": "passed (RN 0.73.11 / strict)",
+  "fullProjectTypecheck": "not run",
+  "nativeBuild": {
+    "backend": "AIDE native builder",
+    "buildId": 2,
+    "state": "finished",
+    "errors": 4,
+    "apkExists": false
+  },
+  "tvGradleBuild": "not run: missing complete Android/RN toolchain",
+  "deviceTesting": "not run"
+}
