@@ -1,6 +1,8 @@
 // Applied after the upstream app configuration. Existing release tasks stay intact.
 android {
-    defaultConfig { versionCode 82 }
+    defaultConfig {
+        versionCode 82
+    }
     buildTypes {
         tv {
             initWith debug
