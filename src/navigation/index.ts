@@ -1,3 +1,4 @@
+import { isTV } from '@/utils/tv'
 import { Navigation } from 'react-native-navigation'
 import * as screenNames from './screenNames'
 import * as navigations from './navigation'
@@ -15,6 +16,7 @@ const init = (callback: () => void | Promise<void>) => {
   if (unRegisterEvent) unRegisterEvent.remove()
 
   Navigation.setDefaultOptions({
+    ...(isTV ? { layout: { orientation: ['landscape' as const] } } : {}),
     // animations: {
     //   setRoot: {
     //     waitForRender: true,

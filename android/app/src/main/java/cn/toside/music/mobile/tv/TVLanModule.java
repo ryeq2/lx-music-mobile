@@ -80,6 +80,39 @@ public final class TVLanModule extends ReactContextBaseJavaModule {
         try { String response = future.poll(20, TimeUnit.SECONDS); if(response == null) throw new IOException("电视处理超时"); return response; } finally { pending.remove(id); }
     }
     @Override public void invalidate() { stopInternal(); super.invalidate(); }
+    private String fetchSource(String address) throws Exception {
+        URL url = new URL(address);
+        for (int redirects = 0; redirects < 6; redirects++) {
+            if (!url.getProtocol().equals("https") && !url.getProtocol().equals("http")) throw new IOException("仅支持 HTTP/HTTPS 链接");
+            if (url.getUserInfo() != null) throw new IOException("链接不能包含账号密码");
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setConnectTimeout(10000); connection.setReadTimeout(10000);
+            connection.setInstanceFollowRedirects(false);
+            connection.setRequestProperty("User-Agent", "LX-Music-TV/1.9.4-tv.3");
+            try {
+                int status = connection.getResponseCode();
+                if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
+                    String next = connection.getHeaderField("Location");
+                    if (next == null) throw new IOException("重定向缺少地址");
+                    URL target = new URL(url, next);
+                    if (url.getProtocol().equals("https") && target.getProtocol().equals("http")) throw new IOException("不允许 HTTPS 降级到 HTTP");
+                    url = target; continue;
+                }
+                if (status < 200 || status >= 300) throw new IOException("下载失败：HTTP " + status);
+                if (connection.getContentLength() > LIMIT) throw new IOException("源文件超过 2 MB");
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                try (InputStream input = connection.getInputStream()) {
+                    byte[] buf = new byte[8192]; int count;
+                    while ((count = input.read(buf)) != -1) {
+                        if (bytes.size() + count > LIMIT) throw new IOException("源文件超过 2 MB");
+                        bytes.write(buf, 0, count);
+                    }
+                }
+                return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+            } finally { connection.disconnect(); }
+        }
+        throw new IOException("重定向次数过多");
+    }
     private final class Server extends NanoHTTPD {
         Server(String host, int port) { super(host, port); }
         private Response reply(Response.Status status, String type, String text) {
@@ -106,7 +139,7 @@ public final class TVLanModule extends ReactContextBaseJavaModule {
                 }
                 if (token.isEmpty() || !java.security.MessageDigest.isEqual(token.getBytes(StandardCharsets.UTF_8),String.valueOf(s.getHeaders().get("x-lx-token")).getBytes(StandardCharsets.UTF_8))) return reply(Response.Status.FORBIDDEN,"application/json","{\"error\":\"访问口令错误或已过期，请重新扫码\"}");
                 String action = s.getUri().replace("/api/", "");
-                if (!s.getUri().startsWith("/api/") || !Arrays.asList("list","import","select","delete").contains(action)) return reply(Response.Status.NOT_FOUND,"text/plain","Not found");
+                if (!s.getUri().startsWith("/api/") || !Arrays.asList("list","import","import-url","select","delete").contains(action)) return reply(Response.Status.NOT_FOUND,"text/plain","Not found");
                 if (!(action.equals("list") ? s.getMethod()==Method.GET : s.getMethod()==Method.POST)) return reply(Response.Status.METHOD_NOT_ALLOWED,"text/plain","Method not allowed");
                 String body = "{}";
                 if (s.getMethod()==Method.POST) {
@@ -119,6 +152,13 @@ public final class TVLanModule extends ReactContextBaseJavaModule {
                     body=new String(bytes.toByteArray(),StandardCharsets.UTF_8);
                 }
                 if(pending.size()>=4)return reply(Response.Status.SERVICE_UNAVAILABLE,"text/plain","Busy");
+                if (action.equals("import-url")) {
+                    JSONObject request = new JSONObject(body);
+                    String link = request.optString("url", "").trim();
+                    if (link.length() == 0 || link.length() > 4096) throw new IOException("请输入有效的源文件直链");
+                    body = new JSONObject().put("script", fetchSource(link)).toString();
+                    action = "import";
+                }
                 return reply(Response.Status.OK,"application/json; charset=utf-8",execute(action,body));
             } catch(Exception e) {
                 return reply(Response.Status.INTERNAL_ERROR,"application/json", "{\"error\":"+JSONObject.quote(e.getMessage()==null?"请求失败":e.getMessage())+"}");

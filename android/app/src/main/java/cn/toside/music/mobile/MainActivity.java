@@ -1,13 +1,14 @@
 package cn.toside.music.mobile;
-
+import android.os.Bundle;
+import android.content.pm.ActivityInfo;
 import com.reactnativenavigation.NavigationActivity;
-import com.facebook.react.ReactActivityDelegate;
-import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint;
-import com.facebook.react.defaults.DefaultReactActivityDelegate;
-
 public class MainActivity extends NavigationActivity {
-
-
-
-
+  private boolean isTVBuild() { return BuildConfig.APPLICATION_ID.endsWith(".tv"); }
+  @Override public void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    if (isTVBuild()) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+  }
+  @Override public void setRequestedOrientation(int requestedOrientation) {
+    super.setRequestedOrientation(isTVBuild() ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : requestedOrientation);
+  }
 }
