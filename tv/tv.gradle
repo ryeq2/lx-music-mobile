@@ -1,7 +1,7 @@
 // Applied after the upstream app configuration. Existing release tasks stay intact.
 android {
     defaultConfig {
-        versionCode 84
+        versionCode 85
     }
     buildTypes {
         tv {
@@ -9,7 +9,7 @@ android {
             debuggable false
             minifyEnabled false
             applicationIdSuffix '.tv'
-            versionNameSuffix '-tv.4'
+            versionNameSuffix '-tv.5'
             matchingFallbacks = ['release']
             // Personal test build only; not an official LX Music signature.
             signingConfig signingConfigs.debug

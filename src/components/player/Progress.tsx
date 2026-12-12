@@ -1,3 +1,5 @@
+import { isTV } from '@/utils/tv'
+import TVSeekBar from '@/components/tv/TVSeekBar'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { View, PanResponder } from 'react-native'
 import { useDrag } from '@/utils/hooks'
@@ -163,4 +165,4 @@ const styles = createStyle({
   },
 })
 
-export default Progress
+export default (props: React.ComponentProps<typeof Progress>) => isTV ? <TVSeekBar /> : <Progress {...props} />

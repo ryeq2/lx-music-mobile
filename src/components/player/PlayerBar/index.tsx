@@ -1,3 +1,6 @@
+import { isTV } from '@/utils/tv'
+import TVSeekBar from '@/components/tv/TVSeekBar'
+import Text from '@/components/common/Text'
 import { memo, useMemo } from 'react'
 import { View } from 'react-native'
 import { useKeyboard } from '@/utils/hooks'
@@ -19,14 +22,17 @@ export default memo(({ isHome = false }: { isHome?: boolean }) => {
   const autoHidePlayBar = useSettingValue('common.autoHidePlayBar')
 
   const playerComponent = useMemo(() => (
-    <View style={{ ...styles.container, backgroundColor: theme['c-content-background'] }}>
+    <View nativeID={isTV ? "tv-player-bar" : undefined} collapsable={false} style={{ ...styles.container, backgroundColor: theme['c-content-background'] }}>
       <Pic isHome={isHome} />
       <View style={styles.center}>
         <Title isHome={isHome} />
         {/* <View style={{ ...styles.row, justifyContent: 'space-between' }}>
           <PlayTime />
         </View> */}
-        <PlayInfo isHome={isHome} />
+        {isTV ? <>
+          <TVSeekBar />
+          <Text size={10}>菜单键 / 长按↓ 直达播放栏 · 进度左右±10秒 · 返回原歌曲</Text>
+        </> : <PlayInfo isHome={isHome} />}
       </View>
       <View style={styles.right}>
         <ControlBtn />

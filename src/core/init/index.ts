@@ -75,6 +75,8 @@ export default async() => {
 
   const { initLanManager } = await import('@/core/tvLan')
   initLanManager()
+  const { initTVPlaybackKeys } = await import('@/core/tvPlaybackKeys')
+  initTVPlaybackKeys()
   isInited ||= true
 
   return handlePushedHomeScreen
