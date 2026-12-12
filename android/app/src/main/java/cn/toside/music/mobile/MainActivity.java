@@ -5,6 +5,8 @@ import com.reactnativenavigation.NavigationActivity;
 public class MainActivity extends NavigationActivity {
   private java.lang.ref.WeakReference<android.view.View> previousListFocus = new java.lang.ref.WeakReference<>(null);
   private boolean jumpingDown = false;
+  private boolean menuJump = false;
+  private java.lang.ref.WeakReference<android.view.View> downStartFocus = new java.lang.ref.WeakReference<>(null);
   private long lastSeekAt = 0;
   private android.view.View findNamed(android.view.View view, String name) {
     if (name.equals(view.getTag(com.facebook.react.R.id.view_tag_native_id)) && view.isShown()) return view;
@@ -32,6 +34,9 @@ public class MainActivity extends NavigationActivity {
     android.view.View bar=findNamed(getWindow().getDecorView(), "tv-player-bar");
     if(bar==null || inside(focused,bar))return false;
     android.view.View target=findNamed(bar,"tv-player-toggle");if(target==null)target=firstButton(bar);if(target==null)return false;
+    android.view.View seek = findNamed(bar,"tv-seek");
+    target.setNextFocusUpId(focused.getId());
+    if (seek != null) { target.setNextFocusLeftId(seek.getId()); seek.setNextFocusDownId(target.getId()); seek.setNextFocusUpId(focused.getId()); }
     previousListFocus=new java.lang.ref.WeakReference<>(focused);
     return target.requestFocus();
   }
@@ -45,10 +50,12 @@ public class MainActivity extends NavigationActivity {
     int code=event.getKeyCode();boolean down=event.getAction()==android.view.KeyEvent.ACTION_DOWN;
     if(code==android.view.KeyEvent.KEYCODE_DPAD_DOWN && jumpingDown){if(!down)jumpingDown=false;return true;}
     android.view.View focused=getCurrentFocus();
+    if(code==android.view.KeyEvent.KEYCODE_MENU && menuJump){if(!down)menuJump=false;return true;}
+    if(code==android.view.KeyEvent.KEYCODE_DPAD_DOWN && down && event.getRepeatCount()==0) downStartFocus=new java.lang.ref.WeakReference<>(focused);
     if(code==android.view.KeyEvent.KEYCODE_MENU && focused!=null && !(focused instanceof android.widget.EditText)){
-      if(down && event.getRepeatCount()==0 && jumpPlayer())return true;
+      if(down && event.getRepeatCount()==0 && jumpPlayer()){menuJump=true;return true;}
     }
-    if(code==android.view.KeyEvent.KEYCODE_DPAD_DOWN && down && event.getRepeatCount()>=3 && jumpPlayer()) {jumpingDown=true;return true;}
+    if(code==android.view.KeyEvent.KEYCODE_DPAD_DOWN && down && event.getRepeatCount()>=3 && jumpPlayer()) {jumpingDown=true;android.view.View old=downStartFocus.get();if(old!=null)previousListFocus=new java.lang.ref.WeakReference<>(old);return true;}
     if(code==android.view.KeyEvent.KEYCODE_BACK && focused!=null){
       android.view.View bar=findNamed(getWindow().getDecorView(),"tv-player-bar");
       android.view.View old=previousListFocus.get();
