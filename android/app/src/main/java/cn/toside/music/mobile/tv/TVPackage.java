@@ -41,6 +41,32 @@ public final class TVPackage implements ReactPackage {
                 }
             }
         }
+        @ReactMethod public void wireKeyboard(com.facebook.react.bridge.ReadableArray rows, com.facebook.react.bridge.ReadableArray suggestions, boolean focus) {
+            com.facebook.react.uimanager.UIManagerModule ui = context.getNativeModule(com.facebook.react.uimanager.UIManagerModule.class);
+            if (ui == null) return;
+            ui.addUIBlock(manager -> {
+                try {
+                    for (int y = 0; y < rows.size(); y++) {
+                        com.facebook.react.bridge.ReadableArray row = rows.getArray(y);
+                        for (int x = 0; x < row.size(); x++) {
+                            View key = manager.resolveView(row.getInt(x));
+                            key.setNextFocusLeftId(row.getInt(Math.max(0, x - 1)));
+                            key.setNextFocusRightId(x + 1 < row.size() ? row.getInt(x + 1) : suggestions.size() > 0 ? suggestions.getInt(0) : key.getId());
+                            if (y > 0) { com.facebook.react.bridge.ReadableArray above = rows.getArray(y - 1); key.setNextFocusUpId(above.getInt(Math.min(x, above.size() - 1))); }
+                            if (y + 1 < rows.size()) { com.facebook.react.bridge.ReadableArray below = rows.getArray(y + 1); key.setNextFocusDownId(below.getInt(Math.min(x, below.size() - 1))); }
+                        }
+                    }
+                    for (int i = 0; i < suggestions.size(); i++) {
+                        View item = manager.resolveView(suggestions.getInt(i));
+                        if (rows.size() > 0) { com.facebook.react.bridge.ReadableArray row = rows.getArray(Math.min(i, rows.size() - 1)); item.setNextFocusLeftId(row.getInt(row.size() - 1)); }
+                        item.setNextFocusRightId(item.getId());
+                        if (i > 0) item.setNextFocusUpId(suggestions.getInt(i - 1));
+                        item.setNextFocusDownId(i + 1 < suggestions.size() ? suggestions.getInt(i + 1) : item.getId());
+                    }
+                    if (focus && rows.size() > 0 && rows.getArray(0).size() > 0) manager.resolveView(rows.getArray(0).getInt(0)).requestFocus();
+                } catch (Exception ignored) { }
+            });
+        }
         @ReactMethod public void attachModal(int tag) {
             com.facebook.react.uimanager.UIManagerModule ui = context.getNativeModule(com.facebook.react.uimanager.UIManagerModule.class);
             if (ui == null) return;

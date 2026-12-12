@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { BackHandler, Keyboard, ScrollView, View, useWindowDimensions } from 'react-native'
+import { BackHandler, Keyboard, NativeModules, findNodeHandle, ScrollView, View, useWindowDimensions } from 'react-native'
+import { Pressable as KeyButton } from './Focusable'
 import Modal, { type ModalType } from '@/components/common/Modal'
 import Input, { type InputType } from '@/components/common/Input'
 import Button from '@/components/common/Button'
@@ -24,13 +25,16 @@ export default forwardRef<SearchInputType, SearchInputProps>(({ onChangeText, on
   const [queryMore, setQueryMore] = useState(0)
   const modal = useRef<ModalType>(null)
   const input = useRef<InputType>(null)
+  const keyRefs = useRef<Array<Array<View | null>>>([])
+  const suggestionRefs = useRef<Array<View | null>>([])
+  const initialFocus = useRef(false)
   const singleClick = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lastClick = useRef(0)
   const generation = useRef(0)
   const keyHeight = Math.min(40, Math.max(24, (height - 160) / 7))
   const close = () => { if (singleClick.current) clearTimeout(singleClick.current); lastClick.current = 0; Keyboard.dismiss(); modal.current?.setVisible(false); setVisible(false); setSystem(false); onBlur() }
   const open = (useSystem: boolean) => {
-    setSystem(useSystem); setVisible(true); modal.current?.setVisible(true)
+    initialFocus.current = !useSystem; setSystem(useSystem); setVisible(true); modal.current?.setVisible(true)
     void getSearchHistory().then(list => setHistory([...list])).catch(() => {})
     if (useSystem) setTimeout(() => input.current?.focus(), 350)
   }
@@ -73,6 +77,16 @@ export default forwardRef<SearchInputType, SearchInputProps>(({ onChangeText, on
     return () => s.remove()
   }, [visible, system])
   const suggestions = [...new Set([...getLocalSuggestions(text, history, remote), ...remote])].slice(0, 40)
+  useEffect(() => {
+    if (!visible || system) return
+    const timer = setTimeout(() => {
+      const keys = keyRefs.current.map(row => row.map(v => v ? findNodeHandle(v) : null).filter((tag): tag is number => tag != null))
+      const candidates = suggestionRefs.current.slice(0, suggestions.length).map(v => v ? findNodeHandle(v) : null).filter((tag): tag is number => tag != null)
+      NativeModules.LXTV?.wireKeyboard(keys, candidates, initialFocus.current)
+      initialFocus.current = false
+    }, 260)
+    return () => { clearTimeout(timer) }
+  }, [visible, system, suggestions.join('\n')])
   const buttonStyle = { backgroundColor: theme['c-button-background'], borderRadius: 5, justifyContent: 'center' as const, alignItems: 'center' as const, minHeight: keyHeight }
   const makeEntry = () => <Button accessibilityLabel="搜索框：单击内置键盘，双击系统键盘" style={{ flex: 1, minHeight: 34, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: '#58a6b8', borderRadius: 5 }} onPress={activate}>
     <Text size={14} numberOfLines={1}>{text || '歌名 / 歌手首字母 · 单击输入，双击系统键盘'}</Text>
@@ -91,7 +105,7 @@ export default forwardRef<SearchInputType, SearchInputProps>(({ onChangeText, on
           <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="always">
             <Text size={12} style={{ marginBottom: 8 }}>方向键选字母，确认键输入；例如 ZJL → 周杰伦，QT → 晴天</Text>
             {rows.map((row, y) => <View key={y} style={{ flexDirection: 'row', gap: 5, marginBottom: 5 }}>
-              {[...row].map((letter, x) => <Button key={x} style={{ ...buttonStyle, flex: 1 }} onPress={() => change(text + letter.toLowerCase())}><Text size={16}>{letter === ' ' ? '空格' : letter}</Text></Button>)}
+              {[...row].map((letter, x) => <KeyButton ref={v => { keyRefs.current[y] ??= []; keyRefs.current[y][x] = v }} key={x} style={{ ...buttonStyle, flex: 1 }} onPress={() => change(text + letter.toLowerCase())}><Text size={16}>{letter === ' ' ? '空格' : letter}</Text></KeyButton>)}
             </View>)}
             <View style={{ flexDirection: 'row', gap: 6 }}>
               <Button style={{ ...buttonStyle, flex: 1 }} onPress={() => change([...text].slice(0, -1).join(''))}><Text>退格</Text></Button>
@@ -103,7 +117,7 @@ export default forwardRef<SearchInputType, SearchInputProps>(({ onChangeText, on
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}><Text size={15}>首字母匹配 · 搜索联想</Text><Button style={{ padding: 5 }} onPress={() => setQueryMore(v => v + 1)}><Text size={12}>刷新</Text></Button></View>
             <Text size={11}>{status || (text ? '选择词条直接搜索；原下拉建议已合并到此处' : '搜索历史与常用歌名 / 歌手')}</Text>
             <ScrollView style={{ flex: 1, marginTop: 6 }} keyboardShouldPersistTaps="always">
-              {suggestions.map(word => <Button key={word} style={{ ...buttonStyle, paddingHorizontal: 10, marginBottom: 5, alignItems: 'flex-start' }} onPress={() => submit(word)}><Text size={14} numberOfLines={1}>{word}</Text></Button>)}
+              {suggestions.map((word, i) => <KeyButton ref={v => { suggestionRefs.current[i] = v }} key={word} style={{ ...buttonStyle, paddingHorizontal: 10, marginBottom: 5, alignItems: 'flex-start' }} onPress={() => submit(word)}><Text size={14} numberOfLines={1}>{word}</Text></KeyButton>)}
               {!suggestions.length ? <Text size={12}>暂无联想词，可继续输入或直接搜索</Text> : null}
             </ScrollView>
           </View>
