@@ -31,7 +31,7 @@ public class MainActivity extends NavigationActivity {
     if (focused == null || focused instanceof android.widget.EditText || focused.getRootView() != getWindow().getDecorView()) return false;
     android.view.View bar=findNamed(getWindow().getDecorView(), "tv-player-bar");
     if(bar==null || inside(focused,bar))return false;
-    android.view.View target=firstButton(bar);if(target==null)return false;
+    android.view.View target=findNamed(bar,"tv-player-toggle");if(target==null)target=firstButton(bar);if(target==null)return false;
     previousListFocus=new java.lang.ref.WeakReference<>(focused);
     return target.requestFocus();
   }

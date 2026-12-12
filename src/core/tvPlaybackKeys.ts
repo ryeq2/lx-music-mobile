@@ -1,6 +1,6 @@
 import { DeviceEventEmitter } from 'react-native'
 import { isTV } from '@/utils/tv'
-import { getDuration, getPosition } from '@/plugins/player'
+import { getDuration, getPosition, setCurrentTime } from '@/plugins/player'
 
 let initialized = false
 export const initTVPlaybackKeys = () => {
@@ -12,7 +12,7 @@ export const initTVPlaybackKeys = () => {
       if (!Number.isFinite(delta)) return
       const [duration, current] = await Promise.all([getDuration(), getPosition()])
       if (!Number.isFinite(duration) || duration <= 0) return
-      global.app_event.setProgress(Math.max(0, Math.min(duration, current + delta)))
+      await setCurrentTime(Math.max(0, Math.min(duration, current + delta)))
     }).catch(() => {})
   })
 }
